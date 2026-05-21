@@ -250,6 +250,7 @@ public final class AzureVMManagementServiceDelegate {
             final String storageAccountType = template.getStorageAccountType();
             final String diskType = template.getDiskType();
             final boolean ephemeralOSDisk = template.isEphemeralOSDisk();
+            final String ephemeralOSDiskPlacement = template.getEphemeralOSDiskPlacement();
             final boolean encryptionAtHost = template.isEncryptionAtHost();
             final boolean disableWindowsUpdates = template.isDisableWindowsUpdates();
 
@@ -744,6 +745,8 @@ public final class AzureVMManagementServiceDelegate {
                 addManagedDataDisks(tmp, template.getDataDisks());
             }
 
+            applyEphemeralOsDiskPlacement(tmp, ephemeralOSDisk, ephemeralOSDiskPlacement);
+
             final ObjectNode parameters = MAPPER.createObjectNode();
 
             defineParameter(tmp, "adminUsername", "string");
@@ -915,6 +918,28 @@ public final class AzureVMManagementServiceDelegate {
             for (AzureTagPair tag : tags) {
                 tagsNode.put(tag.getName(), tag.getValue());
             }
+        }
+    }
+
+    static void applyEphemeralOsDiskPlacement(JsonNode template, boolean ephemeralOSDisk, String placement) {
+        if (!ephemeralOSDisk || StringUtils.isBlank(placement)) {
+            return;
+        }
+        ArrayNode resources = (ArrayNode) template.get("resources");
+        for (JsonNode resource : resources) {
+            if (!resource.get("type").asText().contains("virtualMachine")) {
+                continue;
+            }
+            JsonNode osDiskNode = resource.get("properties").get("storageProfile").get("osDisk");
+            if (osDiskNode == null || osDiskNode.isMissingNode()) {
+                continue;
+            }
+            ObjectNode osDisk = (ObjectNode) osDiskNode;
+            osDisk.put("caching", "ReadOnly");
+            ObjectNode diffDiskSettings = MAPPER.createObjectNode();
+            diffDiskSettings.put("option", "Local");
+            diffDiskSettings.put("placement", placement);
+            osDisk.set("diffDiskSettings", diffDiskSettings);
         }
     }
 

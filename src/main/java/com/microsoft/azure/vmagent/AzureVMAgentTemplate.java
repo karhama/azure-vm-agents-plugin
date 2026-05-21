@@ -17,6 +17,7 @@ package com.microsoft.azure.vmagent;
 
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.resourcemanager.AzureResourceManager;
+import com.azure.resourcemanager.compute.models.DiffDiskPlacement;
 import com.azure.resourcemanager.compute.models.DiskSkuTypes;
 import com.azure.resourcemanager.network.models.NetworkSecurityGroup;
 import com.azure.resourcemanager.storage.models.SkuName;
@@ -276,6 +277,8 @@ public class AzureVMAgentTemplate implements Describable<AzureVMAgentTemplate>, 
     private String diskType;
 
     private boolean ephemeralOSDisk;
+
+    private String ephemeralOSDiskPlacement;
 
     private boolean encryptionAtHost;
 
@@ -976,6 +979,15 @@ public class AzureVMAgentTemplate implements Describable<AzureVMAgentTemplate>, 
     @DataBoundSetter
     public void setEphemeralOSDisk(boolean ephemeralOSDisk) {
         this.ephemeralOSDisk = ephemeralOSDisk;
+    }
+
+    public String getEphemeralOSDiskPlacement() {
+        return ephemeralOSDiskPlacement;
+    }
+
+    @DataBoundSetter
+    public void setEphemeralOSDiskPlacement(String ephemeralOSDiskPlacement) {
+        this.ephemeralOSDiskPlacement = ephemeralOSDiskPlacement;
     }
 
     public boolean isEncryptionAtHost() {
@@ -1709,6 +1721,16 @@ public class AzureVMAgentTemplate implements Describable<AzureVMAgentTemplate>, 
             model.add(DiskSkuTypes.STANDARD_LRS.toString());
             model.add(DiskSkuTypes.STANDARD_SSD_LRS.toString());
             model.add(DiskSkuTypes.PREMIUM_LRS.toString());
+            return model;
+        }
+
+        @POST
+        public ListBoxModel doFillEphemeralOSDiskPlacementItems() {
+            ListBoxModel model = new ListBoxModel();
+            model.add("Default (Azure selected)", "");
+            model.add("Cache disk", DiffDiskPlacement.CACHE_DISK.toString());
+            model.add("Resource / temp disk", DiffDiskPlacement.RESOURCE_DISK.toString());
+            model.add("NVMe disk", DiffDiskPlacement.NVME_DISK.toString());
             return model;
         }
 

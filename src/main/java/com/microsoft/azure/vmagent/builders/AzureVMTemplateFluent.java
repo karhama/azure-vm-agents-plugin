@@ -34,6 +34,8 @@ public class AzureVMTemplateFluent<T extends AzureVMTemplateFluent<T>> {
 
     private boolean ephemeralOSDisk;
 
+    private String ephemeralOSDiskPlacement;
+
     private boolean encryptionAtHost;
 
     private boolean disableWindowsUpdates;
@@ -144,6 +146,11 @@ public class AzureVMTemplateFluent<T extends AzureVMTemplateFluent<T>> {
 
     public T withEphemeralOSDisk(boolean isEphemeral) {
         this.ephemeralOSDisk = isEphemeral;
+        return (T) this;
+    }
+
+    public T withEphemeralOSDiskPlacement(String ephemeralOSDiskPlacement) {
+        this.ephemeralOSDiskPlacement = ephemeralOSDiskPlacement;
         return (T) this;
     }
 
@@ -272,6 +279,10 @@ public class AzureVMTemplateFluent<T extends AzureVMTemplateFluent<T>> {
 
     public boolean isEphemeralOSDisk() {
         return ephemeralOSDisk;
+    }
+
+    public String getEphemeralOSDiskPlacement() {
+        return ephemeralOSDiskPlacement;
     }
 
     public boolean isEncryptionAtHost() {
